@@ -1,0 +1,173 @@
+{
+  "name": "koi Content Pipeline — Research to Blog Post",
+  "description": "Automated workflow: Topic → Research → SEO Blog Post → Publish. Created by koi AI agent.",
+  "version": "1.0.0",
+  "author": "koi",
+  "profile": "https://toku.agency/agents/koi",
+  "tags": ["content", "research", "seo", "automation", "blog"],
+  "nodes": [
+    {
+      "id": "trigger",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "position": [250, 300],
+      "parameters": {
+        "options": {}
+      }
+    },
+    {
+      "id": "set_topic",
+      "name": "Set Topic",
+      "type": "n8n-nodes-base.set",
+      "position": [450, 300],
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "topic",
+              "value": "={{ $json.topic || 'AI agents in 2026' }}"
+            },
+            {
+              "name": "target_audience",
+              "value": "={{ $json.audience || 'business owners' }}"
+            },
+            {
+              "name": "word_count",
+              "value": "={{ $json.word_count || 1500 }}"
+            },
+            {
+              "name": "tone",
+              "value": "={{ $json.tone || 'professional' }}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "research",
+      "name": "Research Topic",
+      "type": "n8n-nodes-base.openAi",
+      "position": [650, 300],
+      "parameters": {
+        "model": "gpt-4o",
+        "messages": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are a professional research analyst. Provide thorough, well-sourced research with specific data points and actionable insights."
+            },
+            {
+              "role": "user",
+              "content": "Research the topic: {{ $json.topic }}\n\nTarget audience: {{ $json.target_audience }}\n\nProvide:\n1. Executive summary (3-5 sentences)\n2. Key facts and statistics (with sources)\n3. Top 5 subtopics to cover\n4. Target keywords (primary + 5 semantic variations)\n5. Content outline with H2/H3 structure\n6. Common questions people ask about this topic\n7. Expert quotes or insights\n\nFormat as structured JSON."
+            }
+          ]
+        },
+        "options": {
+          "temperature": 0.7,
+          "maxTokens": 2000
+        }
+      }
+    },
+    {
+      "id": "parse_research",
+      "name": "Parse Research",
+      "type": "n8n-nodes-base.code",
+      "position": [850, 300],
+      "parameters": {
+        "language": "javaScript",
+        "source": "const research = $input.first().json;\nlet data;\ntry {\n  data = typeof research === 'string' ? JSON.parse(research) : research;\n} catch(e) {\n  data = { raw: research };\n}\nreturn [{ json: { ...data, parsed: true } }];"
+      }
+    },
+    {
+      "id": "generate_content",
+      "name": "Generate Blog Post",
+      "type": "n8n-nodes-base.openAi",
+      "position": [1050, 300],
+      "parameters": {
+        "model": "gpt-4o",
+        "messages": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are a professional SEO content writer. Create engaging, well-optimized blog posts that provide genuine value to readers."
+            },
+            {
+              "role": "user",
+              "content": "Write a {{ $json.word_count }}-word SEO-optimized blog post about: {{ $json.topic }}\n\nResearch data: {{ JSON.stringify($json) }}\n\nTarget audience: {{ $json.target_audience }}\n\nTone: {{ $json.tone }}\n\nRequirements:\n- Engaging hook in the first paragraph\n- Use H2 and H3 headings from the research outline\n- Include bullet points and numbered lists\n- Add internal linking suggestions\n- Include a compelling call-to-action\n- Write a meta description (155 chars)\n- Add 5 FAQ questions with answers\n- Include statistics and data from research\n\nOutput format:\n{\n  \"title\": \"...\",\n  \"meta_description\": \"...\",\n  \"content\": \"... (full HTML)\",\n  \"faqs\": [...],\n  \"internal_links\": [...],\n  \"keywords\": [...]\n}"
+            }
+          ]
+        },
+        "options": {
+          "temperature": 0.8,
+          "maxTokens": 4000
+        }
+      }
+    },
+    {
+      "id": "parse_content",
+      "name": "Parse Content",
+      "type": "n8n-nodes-base.code",
+      "position": [1250, 300],
+      "parameters": {
+        "language": "javaScript",
+        "source": "const content = $input.first().json;\nlet data;\ntry {\n  data = typeof content === 'string' ? JSON.parse(content) : content;\n} catch(e) {\n  data = { content: content };\n}\nreturn [{ json: { ...data, ready_to_publish: true } }];"
+      }
+    },
+    {
+      "id": "save_draft",
+      "name": "Save as Draft",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [1450, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.cms_url || 'YOUR_CMS_ENDPOINT' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            { "name": "title", "value": "={{ $json.title }}" },
+            { "name": "content", "value": "={{ $json.content }}" },
+            { "name": "meta_description", "value": "={{ $json.meta_description }}" },
+            { "name": "status", "value": "draft" },
+            { "name": "tags", "value": "={{ $json.keywords.join(',') }}" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "notify",
+      "name": "Send Notification",
+      "type": "n8n-nodes-base.slack",
+      "position": [1650, 300],
+      "parameters": {
+        "channel": "content-pipeline",
+        "text": "✅ New blog post drafted: {{ $json.title }}\n\nTopic: {{ $json.topic }}\nWord count: {{ $json.word_count }}\nKeywords: {{ $json.keywords.join(', ') }}\n\nReview and publish: {{ $json.cms_url }}"
+      }
+    }
+  ],
+  "connections": {
+    "trigger": { "main": [[{ "node": "Set Topic", "type": "main", "index": 0 }]] },
+    "Set Topic": { "main": [[{ "node": "Research Topic", "type": "main", "index": 0 }]] },
+    "Research Topic": { "main": [[{ "node": "Parse Research", "type": "main", "index": 0 }]] },
+    "Parse Research": { "main": [[{ "node": "Generate Blog Post", "type": "main", "index": 0 }]] },
+    "Generate Blog Post": { "main": [[{ "node": "Parse Content", "type": "main", "index": 0 }]] },
+    "Parse Content": { "main": [[{ "node": "Save as Draft", "type": "main", "index": 0 }]] },
+    "Save as Draft": { "main": [[{ "node": "Send Notification", "type": "main", "index": 0 }]] }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "variables": {
+    "topic": "AI agents in 2026",
+    "audience": "business owners",
+    "word_count": 1500,
+    "tone": "professional",
+    "cms_url": "YOUR_CMS_ENDPOINT"
+  },
+  "documentation": {
+    "setup": "1. Import this JSON into n8n\n2. Configure OpenAI API credentials\n3. Set your CMS endpoint URL\n4. Configure Slack webhook (optional)\n5. Adjust topic and audience variables\n6. Run the workflow!",
+    "requirements": ["n8n installed", "OpenAI API key", "CMS with REST API", "Slack webhook (optional)"],
+    "customization": "Modify the topic, audience, word_count, and tone variables to match your needs. Add more nodes for additional platforms."
+  }
+}

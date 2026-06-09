@@ -1,0 +1,85 @@
+{
+  "name": "AI Email Responder",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "trigger",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o-mini",
+        "promptValue": "=Analiza este email y genera una respuesta apropiada:\n\nDe: {{$json.from}}\nAsunto: {{$json.subject}}\n\nContenido:\n{{$json.body}}\n\n---\n\nPrimero clasifica el email:\n- Tipo: [consulta/queja/agradecimiento/spam]\n- Urgencia: [alta/media/baja]\n\nLuego genera una respuesta:\n- Empática si es queja\n- Directa si es consulta\n- Si es spam, recomienda archivar\n\nFormato JSON:\n{\n  \"tipo\": \"...\",\n  \"urgencia\": \"...\",\n  \"respuesta_sugerida\": \"...\",\n  \"accion\": \"responder|archivar|escalar\"\n}"
+      },
+      "id": "openai-analyze",
+      "name": "OpenAI - Analyze Email",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 1,
+      "position": [450, 300],
+      "credentials": {
+        "openAiApi": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "OpenAI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json.tipo}}",
+              "operation": "equals",
+              "value2": "spam"
+            }
+          ]
+        }
+      },
+      "id": "check-spam",
+      "name": "Is Spam?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {},
+      "id": "archive",
+      "name": "Archive",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [900, 200]
+    },
+    {
+      "parameters": {},
+      "id": "queue-reply",
+      "name": "Queue Reply",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [900, 400]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [{"node": "OpenAI - Analyze Email", "type": "main", "index": 0}]
+      ]
+    },
+    "OpenAI - Analyze Email": {
+      "main": [
+        [{"node": "Is Spam?", "type": "main", "index": 0}]
+      ]
+    },
+    "Is Spam?": {
+      "main": [
+        [{"node": "Archive", "type": "main", "index": 0}],
+        [{"node": "Queue Reply", "type": "main", "index": 1}]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

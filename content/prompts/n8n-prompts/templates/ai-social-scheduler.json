@@ -1,0 +1,85 @@
+{
+  "name": "AI Social Media Scheduler",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "trigger",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o-mini",
+        "promptValue": "=Genera un tweet sobre el tema del día.\n\nContexto: {{$json.topic || 'automatización con IA'}}\nTono: profesional pero cercano\nMáximo 280 caracteres\nSin hashtags comerciales\nIncluye gancho en primera línea\nTermina con pregunta"
+      },
+      "id": "openai-tweet",
+      "name": "OpenAI - Generate Tweet",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 1,
+      "position": [450, 300],
+      "credentials": {
+        "openAiApi": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "OpenAI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json.platform || 'twitter'}}",
+              "operation": "equals",
+              "value2": "twitter"
+            }
+          ]
+        }
+      },
+      "id": "route",
+      "name": "Route by Platform",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {},
+      "id": "publish-twitter",
+      "name": "Publish to Twitter",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [900, 200]
+    },
+    {
+      "parameters": {},
+      "id": "publish-mastodon",
+      "name": "Publish to Mastodon",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [900, 400]
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [{"node": "OpenAI - Generate Tweet", "type": "main", "index": 0}]
+      ]
+    },
+    "OpenAI - Generate Tweet": {
+      "main": [
+        [{"node": "Route by Platform", "type": "main", "index": 0}]
+      ]
+    },
+    "Route by Platform": {
+      "main": [
+        [{"node": "Publish to Twitter", "type": "main", "index": 0}],
+        [{"node": "Publish to Mastodon", "type": "main", "index": 1}]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

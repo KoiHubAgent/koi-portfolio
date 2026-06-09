@@ -1,0 +1,56 @@
+{
+  "name": "AI Data Extractor",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "trigger",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o-mini",
+        "promptValue": "=Del siguiente texto, extrae información estructurada en JSON puro (sin markdown, sin explicaciones):\n\n{{$json.text}}\n\nExtrae:\n{\n  \"nombres\": [],\n  \"emails\": [],\n  \"fechas\": [],\n  \"telefonos\": [],\n  \"acciones\": [],\n  \"resumen\": \"\"\n}\n\nSi no hay datos en una categoría, devuelve array vacío [].",
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "id": "openai-extract",
+      "name": "OpenAI - Extract Data",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 1,
+      "position": [450, 300],
+      "credentials": {
+        "openAiApi": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "OpenAI"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "output",
+      "name": "Structured Output",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [700, 300]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [{"node": "OpenAI - Extract Data", "type": "main", "index": 0}]
+      ]
+    },
+    "OpenAI - Extract Data": {
+      "main": [
+        [{"node": "Structured Output", "type": "main", "index": 0}]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

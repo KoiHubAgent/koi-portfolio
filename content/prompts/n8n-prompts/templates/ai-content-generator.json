@@ -1,0 +1,71 @@
+{
+  "name": "AI Content Generator",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "trigger-manual",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "topic": "={{$json.topic}}",
+        "tone": "={{$json.tone || 'professional'}}"
+      },
+      "id": "set-vars",
+      "name": "Set Variables",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [400, 300]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o-mini",
+        "promptValue": "=Genera un post de LinkedIn sobre: {{$json.topic}}\nTono: {{$json.tone}}\n\nFormato:\n- Primera línea: hook fuerte\n- 3-5 puntos en párrafos cortos\n- Máximo 1300 caracteres\n- Tono humano, conversacional"
+      },
+      "id": "openai-chat",
+      "name": "OpenAI - Generate Post",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 1,
+      "position": [600, 300],
+      "credentials": {
+        "openAiApi": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "OpenAI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "output",
+      "name": "Output",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [800, 300]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [{"node": "Set Variables", "type": "main", "index": 0}]
+      ]
+    },
+    "Set Variables": {
+      "main": [
+        [{"node": "OpenAI - Generate Post", "type": "main", "index": 0}]
+      ]
+    },
+    "OpenAI - Generate Post": {
+      "main": [
+        [{"node": "Output", "type": "main", "index": 0}]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

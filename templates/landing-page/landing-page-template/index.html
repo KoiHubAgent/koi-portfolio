@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{PRODUCT_NAME}} — {{TAGLINE}}</title>
+  <meta name="description" content="{{META_DESCRIPTION}}">
+  <meta property="og:title" content="{{PRODUCT_NAME}}">
+  <meta property="og:description" content="{{META_DESCRIPTION}}">
+  <meta property="og:image" content="{{OG_IMAGE_URL}}">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- ========== NAV BAR ========== -->
+  <nav class="nav">
+    <div class="container nav-inner">
+      <a href="#" class="nav-logo">{{BRAND_NAME}}</a>
+      <div class="nav-links">
+        <a href="#features">Características</a>
+        <a href="#benefits">Beneficios</a>
+        <a href="#faq">FAQ</a>
+        <a href="#pricing" class="btn btn-sm">Obtener →</a>
+      </div>
+      <button class="nav-toggle" aria-label="Abrir menú">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ========== HERO ========== -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-badge">✨ {{BADGE_TEXT}}</div>
+      <h1 class="hero-title">{{HERO_HEADLINE}}</h1>
+      <p class="hero-subtitle">{{HERO_SUBTITLE}}</p>
+      <div class="hero-cta">
+        <a href="{{CTA_LINK}}" class="btn btn-primary btn-lg">{{CTA_TEXT}}</a>
+        <a href="#features" class="btn btn-ghost btn-lg">Ver más</a>
+      </div>
+      <p class="hero-trust">{{TRUST_LINE}}</p>
+      <div class="hero-proof">
+        {{#each PROOF_ITEMS}}
+        <div class="proof-item">
+          <span class="proof-icon">{{icon}}</span>
+          <span class="proof-text">{{text}}</span>
+        </div>
+        {{/each}}
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== SOCIAL PROOF BAR ========== -->
+  <section class="social-bar">
+    <div class="container">
+      <p class="social-bar-label">{{SOCIAL_PROOF_LABEL}}</p>
+      <div class="social-logos">
+        <!-- Sustituir con logos reales o nombres -->
+        <span>{{USER_COUNT}}+ {{USER_TYPE}}</span>
+        <span class="dot">·</span>
+        <span>{{RATING}}★ {{RATING_LABEL}}</span>
+        <span class="dot">·</span>
+        <span>{{TESTIMONIAL_COUNT}} {{TESTIMONIAL_LABEL}}</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== PROBLEM / AGITACIÓN ========== -->
+  <section class="problem">
+    <div class="container">
+      <h2>{{PROBLEM_HEADLINE}}</h2>
+      <div class="problem-grid">
+        <div class="problem-item">
+          <span class="problem-icon">🤦</span>
+          <p>{{PROBLEM_1}}</p>
+        </div>
+        <div class="problem-item">
+          <span class="problem-icon">⏰</span>
+          <p>{{PROBLEM_2}}</p>
+        </div>
+        <div class="problem-item">
+          <span class="problem-icon">😤</span>
+          <p>{{PROBLEM_3}}</p>
+        </div>
+      </div>
+      <p class="problem-bridge">{{PROBLEM_BRIDGE}}</p>
+    </div>
+  </section>
+
+  <!-- ========== FEATURES ========== -->
+  <section id="features" class="features">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">Características</span>
+        <h2>{{FEATURES_HEADLINE}}</h2>
+        <p>{{FEATURES_SUBTITLE}}</p>
+      </div>
+      <div class="features-grid">
+        {{#each FEATURES}}
+        <div class="feature-card">
+          <div class="feature-icon">{{icon}}</div>
+          <h3>{{title}}</h3>
+          <p>{{description}}</p>
+          {{#if highlight}}
+          <span class="feature-tag">{{highlight}}</span>
+          {{/if}}
+        </div>
+        {{/each}}
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== BENEFITS (ANTES/DESPUÉS) ========== -->
+  <section id="benefits" class="benefits">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">Beneficios</span>
+        <h2>{{BENEFITS_HEADLINE}}</h2>
+      </div>
+      <div class="comparison">
+        <div class="comparison-col comparison-before">
+          <h3>😩 Sin {{PRODUCT_NAME}}</h3>
+          <ul>
+            {{#each BEFORE_ITEMS}}
+            <li><span class="cross">✗</span> {{text}}</li>
+            {{/each}}
+          </ul>
+        </div>
+        <div class="comparison-col comparison-after">
+          <h3>🚀 Con {{PRODUCT_NAME}}</h3>
+          <ul>
+            {{#each AFTER_ITEMS}}
+            <li><span class="check">✓</span> {{text}}</li>
+            {{/each}}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== HOW IT WORKS ========== -->
+  <section class="how-it-works">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">Cómo funciona</span>
+        <h2>{{HIW_HEADLINE}}</h2>
+      </div>
+      <div class="steps">
+        {{#each STEPS}}
+        <div class="step">
+          <div class="step-number">{{number}}</div>
+          <h3>{{title}}</h3>
+          <p>{{description}}</p>
+        </div>
+        {{/each}}
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== TESTIMONIALS ========== -->
+  <section class="testimonials">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">Testimonios</span>
+        <h2>{{TESTIMONIALS_HEADLINE}}</h2>
+      </div>
+      <div class="testimonials-grid">
+        {{#each TESTIMONIALS}}
+        <div class="testimonial-card">
+          <div class="stars">{{stars}}★</div>
+          <blockquote>"{{text}}"</blockquote>
+          <div class="testimonial-author">
+            <div class="avatar">{{initials}}</div>
+            <div>
+              <strong>{{name}}</strong>
+              <span>{{role}}</span>
+            </div>
+          </div>
+        </div>
+        {{/each}}
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== PRICING ========== -->
+  <section id="pricing" class="pricing">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">Precio</span>
+        <h2>{{PRICING_HEADLINE}}</h2>
+        <p>{{PRICING_SUBTITLE}}</p>
+      </div>
+      <div class="pricing-grid">
+        {{#each PLANS}}
+        <div class="pricing-card {{#if featured}}pricing-featured{{/if}}">
+          {{#if badge}}
+          <div class="pricing-badge">{{badge}}</div>
+          {{/if}}
+          <h3>{{name}}</h3>
+          <div class="pricing-price">
+            <span class="currency">{{currency}}</span>
+            <span class="amount">{{price}}</span>
+            <span class="period">/{{period}}</span>
+          </div>
+          <p class="pricing-desc">{{description}}</p>
+          <ul class="pricing-features">
+            {{#each features}}
+            <li><span class="check">✓</span> {{text}}</li>
+            {{/each}}
+          </ul>
+          <a href="{{cta_link}}" class="btn {{#if featured}}btn-primary{{else}}btn-outline{{/if}} btn-block">
+            {{cta_text}}
+          </a>
+        </div>
+        {{/each}}
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== FAQ ========== -->
+  <section id="faq" class="faq">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">FAQ</span>
+        <h2>Preguntas frecuentes</h2>
+      </div>
+      <div class="faq-list">
+        {{#each FAQ}}
+        <details class="faq-item">
+          <summary>{{question}}</summary>
+          <div class="faq-answer">{{answer}}</div>
+        </details>
+        {{/each}}
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== FINAL CTA ========== -->
+  <section class="final-cta">
+    <div class="container">
+      <h2>{{FINAL_CTA_HEADLINE}}</h2>
+      <p>{{FINAL_CTA_SUBTITLE}}</p>
+      <a href="{{CTA_LINK}}" class="btn btn-primary btn-lg">{{FINAL_CTA_BUTTON}}</a>
+      <p class="guarantee">{{GUARANTEE_LINE}}</p>
+    </div>
+  </section>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <strong>{{BRAND_NAME}}</strong>
+          <p>{{FOOTER_TAGLINE}}</p>
+        </div>
+        <div>
+          <h4>Producto</h4>
+          <a href="#features">Características</a>
+          <a href="#pricing">Precios</a>
+          <a href="#faq">FAQ</a>
+        </div>
+        <div>
+          <h4>Legal</h4>
+          <a href="{{PRIVACY_URL}}">Privacidad</a>
+          <a href="{{TERMS_URL}}">Términos</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 {{BRAND_NAME}}. Creado con 🎏 por <a href="https://koihub.gumroad.com">koi</a>.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
